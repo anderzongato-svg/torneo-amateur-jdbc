@@ -5,12 +5,14 @@ import com.torneoamateur.dao.JugadorDAO;
 import com.torneoamateur.modelo.Equipo;
 import com.torneoamateur.modelo.Jugador;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
 /**
  * Capa de vista: menú de consola para probar las operaciones CRUD
- * de Equipos y Jugadores sobre la base de datos resultados_deportivos.
+ * de Equipos y Jugadores sobre la base de datos campeonato_futbol.
  *
  * Autor: Anderzon — SENA ADSO
  */
@@ -74,13 +76,19 @@ public class MenuPrincipal {
     }
 
     private void insertarEquipo() {
+        int idCampeonato = leerEntero("Id del campeonato: ");
         System.out.print("Nombre del equipo: ");
         String nombre = teclado.nextLine();
-        System.out.print("Grupo (A, B, ...): ");
-        String grupo = teclado.nextLine();
-        int anioFundacion = leerEntero("Año de fundación: ");
+        System.out.print("Ciudad: ");
+        String ciudad = teclado.nextLine();
+        System.out.print("Director técnico (Enter si no aplica): ");
+        String dt = teclado.nextLine();
+        System.out.print("Colores: ");
+        String colores = teclado.nextLine();
+        System.out.print("Estadio: ");
+        String estadio = teclado.nextLine();
 
-        Equipo equipo = new Equipo(nombre, grupo, anioFundacion);
+        Equipo equipo = new Equipo(idCampeonato, nombre, ciudad, dt.isBlank() ? null : dt, colores, estadio);
         boolean exito = equipoDAO.insertar(equipo);
         System.out.println(exito ? "Equipo insertado correctamente." : "No se pudo insertar el equipo.");
     }
@@ -113,9 +121,14 @@ public class MenuPrincipal {
 
         System.out.print("Nuevo nombre (" + equipo.getNombre() + "): ");
         equipo.setNombre(teclado.nextLine());
-        System.out.print("Nuevo grupo (" + equipo.getGrupo() + "): ");
-        equipo.setGrupo(teclado.nextLine());
-        equipo.setAnioFundacion(leerEntero("Nuevo año de fundación: "));
+        System.out.print("Nueva ciudad (" + equipo.getCiudad() + "): ");
+        equipo.setCiudad(teclado.nextLine());
+        System.out.print("Nuevo DT (" + equipo.getDt() + "): ");
+        equipo.setDt(teclado.nextLine());
+        System.out.print("Nuevos colores (" + equipo.getColores() + "): ");
+        equipo.setColores(teclado.nextLine());
+        System.out.print("Nuevo estadio (" + equipo.getEstadio() + "): ");
+        equipo.setEstadio(teclado.nextLine());
 
         boolean exito = equipoDAO.actualizar(equipo);
         System.out.println(exito ? "Equipo actualizado correctamente." : "No se pudo actualizar el equipo.");
@@ -156,14 +169,15 @@ public class MenuPrincipal {
     }
 
     private void insertarJugador() {
+        int idEquipo = leerEntero("Id del equipo al que pertenece: ");
         System.out.print("Nombre del jugador: ");
         String nombre = teclado.nextLine();
         System.out.print("Posición (Portero, Defensa, Mediocampista, Delantero): ");
         String posicion = teclado.nextLine();
-        int dorsal = leerEntero("Dorsal: ");
-        int idEquipo = leerEntero("Id del equipo al que pertenece: ");
+        int numeroCamiseta = leerEntero("Número de camiseta: ");
+        LocalDate fechaNacimiento = leerFechaOpcional("Fecha de nacimiento (AAAA-MM-DD, Enter si no aplica): ");
 
-        Jugador jugador = new Jugador(nombre, posicion, dorsal, idEquipo);
+        Jugador jugador = new Jugador(idEquipo, nombre, posicion, numeroCamiseta, fechaNacimiento);
         boolean exito = jugadorDAO.insertar(jugador);
         System.out.println(exito ? "Jugador insertado correctamente." : "No se pudo insertar el jugador.");
     }
@@ -198,8 +212,11 @@ public class MenuPrincipal {
         jugador.setNombre(teclado.nextLine());
         System.out.print("Nueva posición (" + jugador.getPosicion() + "): ");
         jugador.setPosicion(teclado.nextLine());
-        jugador.setDorsal(leerEntero("Nuevo dorsal: "));
+        jugador.setNumeroCamiseta(leerEntero("Nuevo número de camiseta: "));
         jugador.setIdEquipo(leerEntero("Nuevo id de equipo: "));
+        jugador.setFechaNacimiento(
+                leerFechaOpcional("Nueva fecha de nacimiento (AAAA-MM-DD, Enter para dejarla igual: "
+                        + jugador.getFechaNacimiento() + "): "));
 
         boolean exito = jugadorDAO.actualizar(jugador);
         System.out.println(exito ? "Jugador actualizado correctamente." : "No se pudo actualizar el jugador.");
@@ -226,5 +243,20 @@ public class MenuPrincipal {
         int valor = teclado.nextInt();
         teclado.nextLine(); // limpiar el salto de línea pendiente
         return valor;
+    }
+
+    /** Lee una fecha AAAA-MM-DD; devuelve null si el usuario deja el campo vacío. */
+    private LocalDate leerFechaOpcional(String mensaje) {
+        System.out.print(mensaje);
+        String texto = teclado.nextLine();
+        if (texto.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(texto.trim());
+        } catch (DateTimeParseException e) {
+            System.out.println("Formato de fecha inválido, se guardará sin fecha de nacimiento.");
+            return null;
+        }
     }
 }

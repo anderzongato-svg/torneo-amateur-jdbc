@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Acceso a datos (DAO) para la tabla `equipos`.
+ * Acceso a datos (DAO) para la tabla `equipo`.
  * Implementa las cuatro operaciones básicas: insertar, consultar,
  * actualizar y eliminar (CRUD).
  *
@@ -19,18 +19,20 @@ import java.util.List;
  */
 public class EquipoDAO {
 
-    /** Inserta un equipo nuevo. Los contadores de partidos/goles inician en 0. */
+    /** Inserta un equipo nuevo, asociado a un campeonato existente. */
     public boolean insertar(Equipo equipo) {
-        String sql = "INSERT INTO equipos (nombre, grupo, anio_fundacion, partidos_jugados, "
-                + "partidos_ganados, partidos_empatados, partidos_perdidos, goles_favor, goles_contra) "
-                + "VALUES (?, ?, ?, 0, 0, 0, 0, 0, 0)";
+        String sql = "INSERT INTO equipo (id_campeonato, nombre, ciudad, dt, colores, estadio) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
-            sentencia.setString(1, equipo.getNombre());
-            sentencia.setString(2, equipo.getGrupo());
-            sentencia.setInt(3, equipo.getAnioFundacion());
+            sentencia.setInt(1, equipo.getIdCampeonato());
+            sentencia.setString(2, equipo.getNombre());
+            sentencia.setString(3, equipo.getCiudad());
+            sentencia.setString(4, equipo.getDt());
+            sentencia.setString(5, equipo.getColores());
+            sentencia.setString(6, equipo.getEstadio());
 
             int filasAfectadas = sentencia.executeUpdate();
             return filasAfectadas > 0;
@@ -44,7 +46,7 @@ public class EquipoDAO {
     /** Consulta y devuelve todos los equipos registrados. */
     public List<Equipo> consultarTodos() {
         List<Equipo> equipos = new ArrayList<>();
-        String sql = "SELECT * FROM equipos ORDER BY nombre";
+        String sql = "SELECT * FROM equipo ORDER BY nombre";
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement sentencia = conexion.prepareStatement(sql);
@@ -60,9 +62,31 @@ public class EquipoDAO {
         return equipos;
     }
 
+    /** Consulta todos los equipos que pertenecen a un campeonato determinado. */
+    public List<Equipo> consultarPorCampeonato(int idCampeonato) {
+        List<Equipo> equipos = new ArrayList<>();
+        String sql = "SELECT * FROM equipo WHERE id_campeonato = ? ORDER BY nombre";
+
+        try (Connection conexion = ConexionBD.conectar();
+             PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+
+            sentencia.setInt(1, idCampeonato);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    equipos.add(mapearEquipo(resultado));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al consultar los equipos del campeonato: " + e.getMessage());
+        }
+        return equipos;
+    }
+
     /** Consulta un equipo puntual por su id. Devuelve null si no existe. */
     public Equipo consultarPorId(int idEquipo) {
-        String sql = "SELECT * FROM equipos WHERE id_equipo = ?";
+        String sql = "SELECT * FROM equipo WHERE id_equipo = ?";
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement sentencia = conexion.prepareStatement(sql)) {
@@ -83,23 +107,19 @@ public class EquipoDAO {
 
     /** Actualiza todos los campos de un equipo existente, según su id. */
     public boolean actualizar(Equipo equipo) {
-        String sql = "UPDATE equipos SET nombre = ?, grupo = ?, anio_fundacion = ?, "
-                + "partidos_jugados = ?, partidos_ganados = ?, partidos_empatados = ?, "
-                + "partidos_perdidos = ?, goles_favor = ?, goles_contra = ? WHERE id_equipo = ?";
+        String sql = "UPDATE equipo SET id_campeonato = ?, nombre = ?, ciudad = ?, dt = ?, "
+                + "colores = ?, estadio = ? WHERE id_equipo = ?";
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement sentencia = conexion.prepareStatement(sql)) {
 
-            sentencia.setString(1, equipo.getNombre());
-            sentencia.setString(2, equipo.getGrupo());
-            sentencia.setInt(3, equipo.getAnioFundacion());
-            sentencia.setInt(4, equipo.getPartidosJugados());
-            sentencia.setInt(5, equipo.getPartidosGanados());
-            sentencia.setInt(6, equipo.getPartidosEmpatados());
-            sentencia.setInt(7, equipo.getPartidosPerdidos());
-            sentencia.setInt(8, equipo.getGolesFavor());
-            sentencia.setInt(9, equipo.getGolesContra());
-            sentencia.setInt(10, equipo.getIdEquipo());
+            sentencia.setInt(1, equipo.getIdCampeonato());
+            sentencia.setString(2, equipo.getNombre());
+            sentencia.setString(3, equipo.getCiudad());
+            sentencia.setString(4, equipo.getDt());
+            sentencia.setString(5, equipo.getColores());
+            sentencia.setString(6, equipo.getEstadio());
+            sentencia.setInt(7, equipo.getIdEquipo());
 
             int filasAfectadas = sentencia.executeUpdate();
             return filasAfectadas > 0;
@@ -110,9 +130,13 @@ public class EquipoDAO {
         }
     }
 
-    /** Elimina un equipo por su id. Devuelve true si se borró algún registro. */
+    /**
+     * Elimina un equipo por su id. Devuelve true si se borró algún registro.
+     * Nota: si el equipo tiene jugadores, partidos o posiciones asociadas,
+     * la base de datos rechazará el borrado por las llaves foráneas.
+     */
     public boolean eliminar(int idEquipo) {
-        String sql = "DELETE FROM equipos WHERE id_equipo = ?";
+        String sql = "DELETE FROM equipo WHERE id_equipo = ?";
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement sentencia = conexion.prepareStatement(sql)) {
@@ -131,15 +155,12 @@ public class EquipoDAO {
     private Equipo mapearEquipo(ResultSet resultado) throws SQLException {
         return new Equipo(
                 resultado.getInt("id_equipo"),
+                resultado.getInt("id_campeonato"),
                 resultado.getString("nombre"),
-                resultado.getString("grupo"),
-                resultado.getInt("anio_fundacion"),
-                resultado.getInt("partidos_jugados"),
-                resultado.getInt("partidos_ganados"),
-                resultado.getInt("partidos_empatados"),
-                resultado.getInt("partidos_perdidos"),
-                resultado.getInt("goles_favor"),
-                resultado.getInt("goles_contra")
+                resultado.getString("ciudad"),
+                resultado.getString("dt"),
+                resultado.getString("colores"),
+                resultado.getString("estadio")
         );
     }
 }

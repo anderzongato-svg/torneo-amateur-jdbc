@@ -6,7 +6,7 @@ import java.sql.SQLException;
 
 public class ConexionBD {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/resultados_deportivos";
+    private static final String URL = "jdbc:mysql://localhost:3306/campeonato_futbol";
     private static final String USUARIO = "torneo_app";
     private static final String CONTRASENA = "Torneo1234";
 

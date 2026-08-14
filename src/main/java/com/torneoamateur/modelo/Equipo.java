@@ -1,48 +1,44 @@
 package com.torneoamateur.modelo;
 
 /**
- * Modelo que representa un equipo del Torneo Primera Málaga.
- * Corresponde a la tabla `equipos` de la base de datos resultados_deportivos.
+ * Modelo que representa un equipo del campeonato.
+ * Corresponde a la tabla `equipo` de la base de datos campeonato_futbol.
  *
  * Autor: Anderzon — SENA ADSO
  */
 public class Equipo {
 
     private int idEquipo;
+    private int idCampeonato;
     private String nombre;
-    private String grupo;
-    private int anioFundacion;
-    private int partidosJugados;
-    private int partidosGanados;
-    private int partidosEmpatados;
-    private int partidosPerdidos;
-    private int golesFavor;
-    private int golesContra;
+    private String ciudad;
+    private String dt;
+    private String colores;
+    private String estadio;
 
     public Equipo() {
     }
 
     /** Constructor para crear un equipo nuevo (sin id, aún no insertado). */
-    public Equipo(String nombre, String grupo, int anioFundacion) {
+    public Equipo(int idCampeonato, String nombre, String ciudad, String dt, String colores, String estadio) {
+        this.idCampeonato = idCampeonato;
         this.nombre = nombre;
-        this.grupo = grupo;
-        this.anioFundacion = anioFundacion;
+        this.ciudad = ciudad;
+        this.dt = dt;
+        this.colores = colores;
+        this.estadio = estadio;
     }
 
     /** Constructor completo, usado al leer un registro desde la base de datos. */
-    public Equipo(int idEquipo, String nombre, String grupo, int anioFundacion,
-                  int partidosJugados, int partidosGanados, int partidosEmpatados,
-                  int partidosPerdidos, int golesFavor, int golesContra) {
+    public Equipo(int idEquipo, int idCampeonato, String nombre, String ciudad, String dt,
+                  String colores, String estadio) {
         this.idEquipo = idEquipo;
+        this.idCampeonato = idCampeonato;
         this.nombre = nombre;
-        this.grupo = grupo;
-        this.anioFundacion = anioFundacion;
-        this.partidosJugados = partidosJugados;
-        this.partidosGanados = partidosGanados;
-        this.partidosEmpatados = partidosEmpatados;
-        this.partidosPerdidos = partidosPerdidos;
-        this.golesFavor = golesFavor;
-        this.golesContra = golesContra;
+        this.ciudad = ciudad;
+        this.dt = dt;
+        this.colores = colores;
+        this.estadio = estadio;
     }
 
     public int getIdEquipo() {
@@ -53,6 +49,14 @@ public class Equipo {
         this.idEquipo = idEquipo;
     }
 
+    public int getIdCampeonato() {
+        return idCampeonato;
+    }
+
+    public void setIdCampeonato(int idCampeonato) {
+        this.idCampeonato = idCampeonato;
+    }
+
     public String getNombre() {
         return nombre;
     }
@@ -61,83 +65,48 @@ public class Equipo {
         this.nombre = nombre;
     }
 
-    public String getGrupo() {
-        return grupo;
+    public String getCiudad() {
+        return ciudad;
     }
 
-    public void setGrupo(String grupo) {
-        this.grupo = grupo;
+    public void setCiudad(String ciudad) {
+        this.ciudad = ciudad;
     }
 
-    public int getAnioFundacion() {
-        return anioFundacion;
+    public String getDt() {
+        return dt;
     }
 
-    public void setAnioFundacion(int anioFundacion) {
-        this.anioFundacion = anioFundacion;
+    public void setDt(String dt) {
+        this.dt = dt;
     }
 
-    public int getPartidosJugados() {
-        return partidosJugados;
+    public String getColores() {
+        return colores;
     }
 
-    public void setPartidosJugados(int partidosJugados) {
-        this.partidosJugados = partidosJugados;
+    public void setColores(String colores) {
+        this.colores = colores;
     }
 
-    public int getPartidosGanados() {
-        return partidosGanados;
+    public String getEstadio() {
+        return estadio;
     }
 
-    public void setPartidosGanados(int partidosGanados) {
-        this.partidosGanados = partidosGanados;
-    }
-
-    public int getPartidosEmpatados() {
-        return partidosEmpatados;
-    }
-
-    public void setPartidosEmpatados(int partidosEmpatados) {
-        this.partidosEmpatados = partidosEmpatados;
-    }
-
-    public int getPartidosPerdidos() {
-        return partidosPerdidos;
-    }
-
-    public void setPartidosPerdidos(int partidosPerdidos) {
-        this.partidosPerdidos = partidosPerdidos;
-    }
-
-    public int getGolesFavor() {
-        return golesFavor;
-    }
-
-    public void setGolesFavor(int golesFavor) {
-        this.golesFavor = golesFavor;
-    }
-
-    public int getGolesContra() {
-        return golesContra;
-    }
-
-    public void setGolesContra(int golesContra) {
-        this.golesContra = golesContra;
+    public void setEstadio(String estadio) {
+        this.estadio = estadio;
     }
 
     @Override
     public String toString() {
         return "Equipo{" +
                 "idEquipo=" + idEquipo +
+                ", idCampeonato=" + idCampeonato +
                 ", nombre='" + nombre + '\'' +
-                ", grupo='" + grupo + '\'' +
-                ", anioFundacion=" + anioFundacion +
-                ", partidosJugados=" + partidosJugados +
-                ", partidosGanados=" + partidosGanados +
-                ", partidosEmpatados=" + partidosEmpatados +
-                ", partidosPerdidos=" + partidosPerdidos +
-                ", golesFavor=" + golesFavor +
-                ", golesContra=" + golesContra +
+                ", ciudad='" + ciudad + '\'' +
+                ", dt='" + dt + '\'' +
+                ", colores='" + colores + '\'' +
+                ", estadio='" + estadio + '\'' +
                 '}';
     }
 }
